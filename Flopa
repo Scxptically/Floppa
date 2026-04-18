@@ -1,0 +1,35 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- función para usar la caña
+function usarCaña()
+    local tool = character:FindFirstChildOfClass("Tool")
+    if tool then
+        tool:Activate()
+    end
+end
+
+-- detectar “picada” por sonido (algunos juegos usan esto)
+game:GetService("Workspace").DescendantAdded:Connect(function(obj)
+    if obj:IsA("Sound") then
+        if string.lower(obj.Name):find("fish") or string.lower(obj.Name):find("bite") then
+            print("¡Pez detectado!")
+            usarCaña()
+        end
+    end
+end)
+
+-- detectar prompts (cuando aparece para recoger)
+game:GetService("RunService").RenderStepped:Connect(function()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("ProximityPrompt") then
+            fireproximityprompt(v)
+        end
+    end
+end)
+
+-- loop principal (lanza constantemente)
+while true do
+    task.wait(2)
+    usarCaña()
+end
